@@ -68,9 +68,10 @@ Issues = "https://github.com/PoreMS/PoreMS/issues"
 [tool.pytest.ini_options]
 minversion = "6.0"
 testpaths = ["tests"]
-addopts = "-ra -q"
+addopts = "-ra -q -m 'not bench'"
 markers = [
     "slow: marks tests as slow integration tests (deselect with '-m \"not slow\"')",
+    "bench: wall-clock benchmarks, deselected by default (select with '-m bench')",
 ]
 
 [tool.coverage.run]

@@ -53,7 +53,7 @@ Then run the tests:
 
     pytest tests/test_unit.py          # fast unit tests
     pytest tests/test_integration.py   # full integration tests (slow)
-    pytest tests/test_bench.py         # generation speed benchmarks
+    pytest -m bench                    # generation speed benchmarks
 
 To compare generation speed against a specific PyPI release:
 

@@ -1,11 +1,12 @@
 """Benchmark tests for pore generation speed.
 
-Run with:  pytest tests/test_bench.py -v --tb=short
-These are marked slow so they are excluded from the fast unit-test run.
+Run with:  pytest -m bench tests/test_bench.py -v --tb=short
+These are marked ``bench`` and deselected by default (see ``addopts`` in
+pyproject.toml), because the wall-clock limits depend on the machine.
 
 Time limits are set conservatively above the typical observed runtimes on a
 modern laptop (16-core, macOS). Adjust via the POREMS_BENCH_SCALE environment
-variable: ``POREMS_BENCH_SCALE=2 pytest tests/test_bench.py`` doubles all limits
+variable: ``POREMS_BENCH_SCALE=2 pytest -m bench`` doubles all limits
 for slower machines.
 """
 import os
@@ -14,7 +15,7 @@ import pytest
 import porems as pms
 
 
-pytestmark = pytest.mark.slow
+pytestmark = pytest.mark.bench
 
 _SCALE = float(os.environ.get("POREMS_BENCH_SCALE", "1"))
 
