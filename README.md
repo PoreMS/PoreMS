@@ -1,4 +1,4 @@
-<img src="https://github.com/PoreMS/PoreMS/blob/main/docs/pics/logo_text_sub.svg" width="60%">
+<img src="https://github.com/PoreMS/PoreMS/blob/main/docs/source/_static/logo_text_sub.svg" width="60%">
 
 --------------------------------------
 
@@ -12,9 +12,9 @@
 
 Online documentation is available at [porems.github.io/PoreMS](https://porems.github.io/PoreMS/).
 
-<img src="https://github.com/PoreMS/PoreMS/blob/main/docs/pics/pore.svg" width="60%">
+<img src="https://github.com/PoreMS/PoreMS/blob/main/docs/source/images/pore.svg" width="60%">
 
-The docs include tutorials for generating [molecules](https://porems.github.io/PoreMS/molecule.html) and [pores](https://porems.github.io/PoreMS/pore.html), and a full [API reference](https://porems.github.io/PoreMS/autoapi/index.html). Visit [workflow](https://porems.github.io/PoreMS/workflow.html) for an example simulation setup with GROMACS.
+The docs include tutorials for generating [molecules](https://porems.github.io/PoreMS/molecule.html) and [pores](https://porems.github.io/PoreMS/pore.html), and a full [API reference](https://porems.github.io/PoreMS/api.html). Visit [workflow](https://porems.github.io/PoreMS/workflow.html) for an example simulation setup with GROMACS.
 
 ## PoreMS App
 

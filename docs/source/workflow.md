@@ -35,7 +35,7 @@ for i in range(3, 5 + 1):
         )
 ```
 
-:::{figure} /pics/flow/tms.png
+:::{figure} /images/flow/tms.png
 :align: center
 :width: 30%
 :::
@@ -60,7 +60,7 @@ pore.attach(pms.gen.tms(), 0, [0, 1], 100, "ex")
 pore.finalize()
 ```
 
-:::{figure} /pics/flow/pore.png
+:::{figure} /images/flow/pore.png
 :align: center
 :width: 50%
 :::

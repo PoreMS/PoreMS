@@ -28,7 +28,7 @@ If the molecule has at least one atom, other atoms can be added depending on tha
 mol.add("C", 0, r=0.1375, theta=60)
 ```
 
-:::{figure} /pics/mol/mol_1.png
+:::{figure} /images/mol/mol_1.png
 :align: center
 :width: 20%
 :::
@@ -44,7 +44,7 @@ mol.add("C", 3, r=0.1375, theta=240)
 mol.add("C", 4, r=0.1375, theta=300)
 ```
 
-:::{figure} /pics/mol/mol_2.png
+:::{figure} /images/mol/mol_2.png
 :align: center
 :width: 30%
 :::
