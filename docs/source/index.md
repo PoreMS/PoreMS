@@ -1,35 +1,50 @@
-# Pore Generator for Molecular Simulations
+---
+hide-toc: true
+---
+
+# PoreMS
 
 :::{figure} /images/pore.svg
 :align: center
 :width: 60%
 :::
 
-This python package generates pore structures to be used in molecular simulations.
-For an overview of the programs operating principle, check out the corresponding
-publication **Kraus et al.** (doi:[10.1080/08927022.2020.1871478](https://doi.org/10.1080/08927022.2020.1871478)).
-Additionally, tutorials for generating [molecules](molecule.md) and [pores](pore.md) are provided.
-
-Check out an exemplary [workflow](workflow.md) for using the PoreMS package to create a pore system
-and run molecular dynamics simulation using [Gromacs](http://www.gromacs.org/).
+```{include} ../../README.md
+:start-after: <!-- start elevator-pitch -->
+:end-before: <!-- end elevator-pitch -->
+```
 
 To see the code, report a bug or contribute, please visit the
-[GitHub repository](https://github.com/PoreMS/PoreMS).
+[GitHub repository](https://github.com/PoreMS/PoreMS). A browser-based
+interface is available with the [PoreMS App](https://github.com/PoreMS/PoreMS-App),
+a step-by-step wizard for configuring the pore geometry, attaching surface
+molecules and downloading a GROMACS-ready structure without writing Python
+scripts.
 
-A browser-based interface for PoreMS is available via the
-[PoreMS App](https://github.com/PoreMS/PoreMS-App) — a step-by-step wizard for
-configuring pore geometry, attaching surface molecules, and downloading a
-GROMACS-ready structure without writing Python scripts.
+## Tutorials
+
+1. [Generate molecules](molecule.md) to attach to the pore surface.
+2. [Generate a pore](pore.md) and functionalise its surface.
+3. Combine several [shapes](shape_examples.md) into one pore system.
+4. Follow an exemplary [workflow](workflow.md) from the pore to a molecular
+   dynamics simulation with [GROMACS](https://www.gromacs.org/).
 
 The [API reference](api.rst) documents every module in full.
+
+## Installation
+
+```{include} ../../README.md
+:start-after: <!-- start installation -->
+:end-before: <!-- end installation -->
+```
 
 :::{toctree}
 :hidden:
 
 molecule
 pore
-workflow
 shape_examples
+workflow
 :::
 
 :::{toctree}
