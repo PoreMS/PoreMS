@@ -347,7 +347,8 @@ def test_shape_cone():
     assert round(cone.volume(), 4) == 32.9867
     assert round(cone.surface(), 4) == 48.5742
 
-    vec = [3.6977, 4.6102, -1.4961]
+    # Expected values for the continuous radius r_1 + (r_2 - r_1) / length * z
+    vec = [3.6086, 4.4076, -1.2935]
     assert [round(x[0][20], 4) for x in cone.surf(num=100)] == vec
     assert [round(x[0][20], 4) for x in cone.rim(0, num=100)] == vec
     assert [round(x, 4) for x in cone.convert([0, 0, 0], False)] == [
@@ -355,14 +356,14 @@ def test_shape_cone():
         3.0572,
         0.0569,
     ]
-    assert [round(x, 4) for x in cone.normal(vec)] == [0.3182, 2.0114, 0.6109]
+    assert [round(x, 4) for x in cone.normal(vec)] == [0.2595, 1.7613, 0.5341]
 
     del_list = [
         atom_id for atom_id in range(block.get_num()) if cone.is_in(block.pos(atom_id))
     ]
     matrix.strip(del_list)
     block.delete(matrix.bound(0))
-    assert block.get_num() == 12486
+    assert block.get_num() == 12956
 
     pms.Store(block, "output").gro()
     plt.figure()
