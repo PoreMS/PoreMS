@@ -1,17 +1,36 @@
-porems.egg-info
+# Distribution / packaging
 build
+dist
+*.egg-info/
+uv.lock
+
+# Byte-compiled
 __pycache__
 *.pyc
+
+# Unit test / coverage reports
+.coverage
+.coverage.*
+coverage.xml
+.pytest_cache
+tests/output/
+tests/test_temp.py
+
+# Environments
+venv/
+.venv/
+
+# Documentation
+docs/build/
+docs/source/api/
+
+# Linting
+.ruff_cache/
+
+# Editors / OS
+.claude
+.vscode/
+*.code-workspace
 .DS_Store
 ._.DS_Store
 .ipynb_checkpoints
-.coverage
-.pytest_cache
-.claude
-*.code-workspace
-venv
-docs/_build/
-docs/autoapi/
-docs/generated/
-tests/output/
-tests/test_temp.py
