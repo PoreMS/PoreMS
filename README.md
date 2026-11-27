@@ -25,7 +25,7 @@ It provides a step-by-step wizard for configuring pore geometry, attaching surfa
 
 PoreMS requires Python 3.12+.
 
-Installation requires [numpy](https://numpy.org/), [scipy](https://scipy.org/), [pandas](https://pandas.pydata.org/), [seaborn](https://seaborn.pydata.org/), and [pyyaml](https://pyyaml.org/).
+Installation requires [numpy](https://numpy.org/), [scipy](https://scipy.org/), [pandas](https://pandas.pydata.org/), [matplotlib](https://matplotlib.org/), and [pyyaml](https://pyyaml.org/).
 
 
 ## Installation
