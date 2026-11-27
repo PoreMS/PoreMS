@@ -361,9 +361,12 @@ class Store:
         link = self._link
         link += name if name else self._name + ".lmp"
 
-        # Atom types
+        # Atom types, numbered in order of first appearance. A set would number
+        # them in hash order, which changes between interpreter runs.
         atom_types = list(
-            {x.get_atom_type(i) for x in self._mols for i in range(x.get_num())}
+            dict.fromkeys(
+                x.get_atom_type(i) for x in self._mols for i in range(x.get_num())
+            )
         )
         atom_type_map = {at: i + 1 for i, at in enumerate(atom_types)}
 
