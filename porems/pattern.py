@@ -259,7 +259,7 @@ class BetaCristobalit(Pattern):
         # Delete overlapping molecules
         block = Molecule(inp=block)
         overlap = block.overlap()
-        block.delete(sum([overlap[x] for x in overlap], []))
+        block.delete([atom for x in overlap for atom in overlap[x]])
 
         # Check overlapping atoms due to repetition
         for dim in range(3):

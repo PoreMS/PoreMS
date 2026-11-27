@@ -181,8 +181,8 @@ class Molecule:
         mol_list : list
             List of Molecule objects to be concatenated
         """
-        self._atom_list = sum([mol._atom_list for mol in mol_list], [])
-        self._pos_list = sum([mol._pos_list for mol in mol_list], [])
+        self._atom_list = [atom for mol in mol_list for atom in mol._atom_list]
+        self._pos_list = [pos for mol in mol_list for pos in mol._pos_list]
 
     def _temp(self, atoms):
         """Create a temporary molecule copy of specified atom ids.

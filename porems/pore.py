@@ -71,7 +71,7 @@ class Pore:
         while True:
             o_list = self._matrix.bound(1)
             si_count = Counter(
-                sum([self._matrix.get_matrix()[o]["atoms"] for o in o_list], [])
+                si for o in o_list for si in self._matrix.get_matrix()[o]["atoms"]
             )
             if 3 not in si_count.values():
                 break
@@ -626,7 +626,7 @@ class Pore:
             Reservoir size in nm
         """
         # Convert molecule dict into list
-        mol_list = sum([x for x in self.get_mol_dict().values()], [])
+        mol_list = [mol for mols in self.get_mol_dict().values() for mol in mols]
 
         # Get zero translation
         min_z = 1000000

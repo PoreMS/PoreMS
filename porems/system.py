@@ -645,7 +645,7 @@ class PoreKit:
             for hydro, surface, sites in zip(
                 hydro, self.surface(is_sum=False)[site_type], self.sites_shape.values()
             ):
-                oh = len(sum([site_list[site]["o"] for site in sites], []))
+                oh = sum(len(site_list[site]["o"]) for site in sites)
                 oh_goal = pms.utils.mumol_m2_to_mols(hydro, surface)
                 amount.append(round((oh - oh_goal) / 2))
 
@@ -670,7 +670,7 @@ class PoreKit:
                             self._sort_list.append(mol.get_short())
         else:
             # Amount - Connect two oxygen to one siloxane
-            oh = len(sum([site_list[site]["o"] for site in sites], []))
+            oh = sum(len(site_list[site]["o"]) for site in sites)
             oh_goal = pms.utils.mumol_m2_to_mols(hydro, self.surface()[site_type])
             amount = round((oh - oh_goal) / 2)
 
@@ -1464,15 +1464,10 @@ class PoreKit:
         # OH allocation
         alloc["OH"] = {"in": [0, 0, 0], "ex": [0, 0, 0]}
         for site_type in ["in", "ex"]:
-            num_oh = len(
-                sum(
-                    [
-                        x["o"]
-                        for x in self._pore.get_sites().values()
-                        if x["type"] == site_type
-                    ],
-                    [],
-                )
+            num_oh = sum(
+                len(x["o"])
+                for x in self._pore.get_sites().values()
+                if x["type"] == site_type
             )
             for mol in site_dict[site_type].keys():
                 num_oh -= (
@@ -1496,15 +1491,10 @@ class PoreKit:
         # Hydroxylation - Total number of binding sites
         alloc["Hydro"] = {"in": [0, 0, 0], "ex": [0, 0, 0]}
         for site_type in ["in", "ex"]:
-            num_tot = len(
-                sum(
-                    [
-                        x["o"]
-                        for x in self._pore.get_sites().values()
-                        if x["type"] == site_type
-                    ],
-                    [],
-                )
+            num_tot = sum(
+                len(x["o"])
+                for x in self._pore.get_sites().values()
+                if x["type"] == site_type
             )
 
             # num_tot = num_tot-num_in_ex if site_type=="ex" else num_tot+num_in_ex
@@ -2213,10 +2203,10 @@ class PoreCapsule(PoreKit):
         len_cyl = (size[2] - diam - sep) / 2
 
         centroids = []
-        centroids.append(center + [0 + len_cyl / 2])
-        centroids.append(center + [len_cyl])
-        centroids.append(center + [len_cyl + diam + sep])
-        centroids.append(center + [size[2] - len_cyl / 2])
+        centroids.append([*center, 0 + len_cyl / 2])
+        centroids.append([*center, len_cyl])
+        centroids.append([*center, len_cyl + diam + sep])
+        centroids.append([*center, size[2] - len_cyl / 2])
 
         sections = []
         sections.append({"x": [], "y": [], "z": [0, len_cyl]})
