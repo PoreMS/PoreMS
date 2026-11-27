@@ -1,43 +1,110 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "porems"
-version = "1.0.0"
+dynamic = ["version"]
+authors = [
+    {name = "Hamzeh Kraus", email = "kraus@itt.uni-stuttgart.de"},
+    {name = "Marc Högler", email = "hoegler@itt.uni-stuttgart.de"},
+]
+maintainers = [
+    {name = "Marc Högler", email = "hoegler@itt.uni-stuttgart.de"},
+]
 description = "Pore Generator for Molecular Simulations."
 readme = "README.md"
-license = { text = "GPL-3.0-or-later" }
-authors = [{ name = "Hamzeh Kraus", email = "kraus@itt.uni-stuttgart.de" },
-            { name = "Marc Högler", email = "hoegler@itt.uni-stuttgart.de" },]
-requires-python = ">=3.12"
-dependencies = ["numpy", "scipy", "pandas", "seaborn", "pyyaml"]
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+keywords = [
+    "pore",
+    "nanopore",
+    "silica",
+    "molecular dynamics",
+    "simulation",
+    "structure generation",
+    "GROMACS",
+]
 classifiers = [
-    "Programming Language :: Python :: 3",
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
     "Operating System :: OS Independent",
+    "Natural Language :: English",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Chemistry",
+]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.0",
+    "pyyaml>=6.0",
+    "scipy>=1.11",
+    "seaborn>=0.13",
 ]
 
-[project.optional-dependencies]
-dev = ["pytest", "pytest-cov"]
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff",
+]
+docs = [
+    "furo>=2025.12.19",
+    "myst-parser>=5.1.0",
+    "sphinx>=9.1.0",
+    "sphinx-autodoc-typehints>=3.13.0",
+]
 
 [project.urls]
 Homepage = "https://github.com/PoreMS/PoreMS"
+Repository = "https://github.com/PoreMS/PoreMS"
+Documentation = "https://porems.github.io/PoreMS/"
+Changelog = "https://github.com/PoreMS/PoreMS/blob/main/CHANGELOG.md"
+Issues = "https://github.com/PoreMS/PoreMS/issues"
 
-[tool.setuptools.package-data]
-porems = ["templates/*"]
+[tool.pytest.ini_options]
+minversion = "6.0"
+testpaths = ["tests"]
+addopts = "-ra -q"
+markers = [
+    "slow: marks tests as slow integration tests (deselect with '-m \"not slow\"')",
+]
 
-[tool.setuptools]
-packages = ["porems"]
+[tool.coverage.run]
+source_pkgs = ["porems"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
 
 [tool.ruff]
 line-length = 88
+target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "W", "I"]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # isort (import sorting)
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "RUF", # ruff-specific rules
+]
+ignore = []
 
-[tool.pytest.ini_options]
-markers = ["slow: marks tests as slow integration tests (deselect with '-m \"not slow\"')"]
-testpaths = ["tests"]
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.setuptools.dynamic]
+version = {attr = "porems.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["porems*"]
+
+[tool.setuptools.package-data]
+porems = ["templates/*"]
