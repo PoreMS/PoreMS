@@ -416,7 +416,7 @@ class Molecule:
         """
         self.translate(self._vector(self.pos(atom), pos))
 
-    def zero(self, pos=[0, 0, 0]):
+    def zero(self, pos=(0, 0, 0)):
         """Shift the molecule so that its minimum coordinate equals ``pos``.
 
         Parameters

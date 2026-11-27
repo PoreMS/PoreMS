@@ -236,7 +236,7 @@ class BetaCristobalit(Pattern):
 
         # Build block
         block = []
-        for i in range(11):
+        for _i in range(11):
             block.append(Molecule(inp=copy.deepcopy(mols)))
 
         block[1].rotate("x", 180)

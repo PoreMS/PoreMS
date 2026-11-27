@@ -475,7 +475,7 @@ class Store:
                     + "\n"
                 )
 
-    def grid(self, name="", charges={"si": 1.28, "om": -0.64}):
+    def grid(self, name="", charges=None):
         """Store the **grid.itp** file containing the necessary parameters and
         charges of the grid molecules.
 
@@ -494,5 +494,7 @@ class Store:
         utils.copy(os.path.split(__file__)[0] + "/templates/grid.itp", link)
 
         # Replace charges
+        if charges is None:
+            charges = {"si": 1.28, "om": -0.64}
         utils.replace(link, "CHARGEO", "%8.6f" % charges["om"])
         utils.replace(link, "CHARGESI", "%8.6f" % charges["si"])

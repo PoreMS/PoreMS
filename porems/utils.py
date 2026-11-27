@@ -49,7 +49,7 @@ def column(data):
     data_col : list
         Column data matrix
     """
-    return [list(col) for col in zip(*data)]
+    return [list(col) for col in zip(*data, strict=False)]
 
 
 def tic():

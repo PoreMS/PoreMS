@@ -47,7 +47,7 @@ class PoreKit:
         self._box = self._block.get_box()
         self._centroid = self._block.centroid()
 
-    def build(self, bonds=[0.155 - 1e-2, 0.155 + 1e-2]):
+    def build(self, bonds=(0.155 - 1e-2, 0.155 + 1e-2)):
         """Process provided structure to build connectivity matrix.
 
         Parameters
@@ -434,7 +434,7 @@ class PoreKit:
         self.sites_sl_shape = {}
 
         # Loop over the shapes
-        for i, shape in enumerate(self._shapes):
+        for i in range(len(self._shapes)):
             self.sites_sl_shape[i] = []
             self.sites = []
 
@@ -537,7 +537,7 @@ class PoreKit:
         """
         return [0, 0, -1] if pos[2] < self.centroid()[2] else [0, 0, 1]
 
-    def _siloxane(self, site_type, slx_dist=[0.507 - 1e-2, 0.507 + 1e-2]):
+    def _siloxane(self, site_type, slx_dist=(0.507 - 1e-2, 0.507 + 1e-2)):
         """Attach siloxane bridges using function
         :func:`porems.pore.Pore.siloxane`.
 
@@ -559,7 +559,7 @@ class PoreKit:
             self.sites_shape = {}  # Index of the binding sites
             self._pore.sites_attach_mol = {}  # number of attach molecules
             # Loop over the shapes
-            for i, shapes in enumerate(self._shapes):
+            for i, _shapes in enumerate(self._shapes):
                 self.sites_shape[i] = []
                 self._pore.sites_attach_mol[i] = {}
             # Bucket for binding sites not assigned to any specific shape
@@ -642,19 +642,24 @@ class PoreKit:
 
             # Amount - Connect two oxygen to one siloxane
             amount = []
-            for hydro, surface, sites in zip(
-                hydro, self.surface(is_sum=False)[site_type], self.sites_shape.values()
+            for hydro_shape, surface, sites in zip(
+                hydro,
+                self.surface(is_sum=False)[site_type],
+                self.sites_shape.values(),
+                strict=False,
             ):
                 oh = sum(len(site_list[site]["o"]) for site in sites)
-                oh_goal = pms.utils.mumol_m2_to_mols(hydro, surface)
+                oh_goal = pms.utils.mumol_m2_to_mols(hydro_shape, surface)
                 amount.append(round((oh - oh_goal) / 2))
 
             # Fill siloxane
-            for amount, sites in zip(amount, self.sites_shape.items()):
-                if amount > 0:
+            for amount_shape, sites in zip(
+                amount, self.sites_shape.items(), strict=False
+            ):
+                if amount_shape > 0:
                     # Run attachment
                     mols = self._pore.siloxane(
-                        sites[1], amount, slx_dist=slx_dist, site_type=site_type
+                        sites[1], amount_shape, slx_dist=slx_dist, site_type=site_type
                     )
                     for mol in mols:
                         # Count the numbers of attached siloxane
@@ -1010,7 +1015,7 @@ class PoreKit:
                 self._sort_list.append(mol.get_short())
 
         # Fill silanol on the interior surface
-        for i, sites in self._pore.sites_sl_shape.items():
+        for _i, sites in self._pore.sites_sl_shape.items():
             mols_in = self._pore.fill_sites(sites, "in") if self._site_in else []
             for mol in mols_in:
                 if mol.get_short() not in self._sort_list:
@@ -1202,7 +1207,7 @@ class PoreKit:
         r_bar_in = [sum(r) / len(r) if r else 0 for r in radii_in]
         r_q_in = [
             math.sqrt(sum((r_i - r_bar) ** 2 for r_i in r) / len(r)) if r else 0
-            for r, r_bar in zip(radii_in, r_bar_in)
+            for r, r_bar in zip(radii_in, r_bar_in, strict=False)
         ]
 
         # Exterior

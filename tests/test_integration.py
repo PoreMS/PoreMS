@@ -562,7 +562,6 @@ def test_pore_exterior():
         dice.find_parallel(None, ["Si", "O"], [0.160 - 0.02, 0.160 + 0.02])
     )
 
-    connect = matrix.get_matrix()
     matrix.split(57790, 2524)
 
     pore = pms.Pore(block, matrix)

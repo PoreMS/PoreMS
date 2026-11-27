@@ -696,7 +696,7 @@ class Cuboid(Shape):
             Unit normal vector
         """
         # Initialize
-        x, y, z = self.convert(pos)
+        _, y, _ = self.convert(pos)
 
         # Calculate derivatives
         return [0, -1, 0] if y < self._centroid[1] else [0, 1, 0]
