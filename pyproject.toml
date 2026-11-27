@@ -68,6 +68,9 @@ Issues = "https://github.com/PoreMS/PoreMS/issues"
 [tool.pytest.ini_options]
 minversion = "6.0"
 testpaths = ["tests"]
+# the suite writes into tests/output, and pytest would otherwise collect files
+# such as output/test/test.txt there as doctests
+norecursedirs = ["output", "data"]
 addopts = "-ra -q -m 'not bench'"
 markers = [
     "slow: marks tests as slow integration tests (deselect with '-m \"not slow\"')",
