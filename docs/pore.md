@@ -46,16 +46,16 @@ dmdms.add("Si", 1, r=b["sio"])
 
 for i in range(3):
     if i == 0:
-        dmdms.add("O", 2, r=b["sio"], theta=50, phi=120*i)
+        dmdms.add("O", 2, r=b["sio"], theta=50, phi=120 * i)
     else:
-        dmdms.add("C", 2, r=b["sic"], theta=50, phi=120*i)
+        dmdms.add("C", 2, r=b["sic"], theta=50, phi=120 * i)
 
 dmdms.add("C", 3, r=b["co"])
 
 # Add hydrogens
-for i in range(4, 6+1):
+for i in range(4, 6 + 1):
     for j in range(3):
-        dmdms.add("H", i, r=b["ch"], theta=30, phi=120*j)
+        dmdms.add("H", i, r=b["ch"], theta=30, phi=120 * j)
 ```
 
 Once the molecules are defined, they can be attached on the surface. Since the functionalization is done iteratively, special placement and molecules with a lower concentration on the surface have a higher priority and should be attached first.
@@ -119,16 +119,16 @@ dmdms.add("Si", 1, r=b["sio"])
 
 for i in range(3):
     if i == 0:
-        dmdms.add("O", 2, r=b["sio"], theta=50, phi=120*i)
+        dmdms.add("O", 2, r=b["sio"], theta=50, phi=120 * i)
     else:
-        dmdms.add("C", 2, r=b["sic"], theta=50, phi=120*i)
+        dmdms.add("C", 2, r=b["sic"], theta=50, phi=120 * i)
 
 dmdms.add("C", 3, r=b["co"])
 
 ## Add hydrogens
-for i in range(4, 6+1):
+for i in range(4, 6 + 1):
     for j in range(3):
-        dmdms.add("H", i, r=b["ch"], theta=30, phi=120*j)
+        dmdms.add("H", i, r=b["ch"], theta=30, phi=120 * j)
 
 
 # Initialize pore

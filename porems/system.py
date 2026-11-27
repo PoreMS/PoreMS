@@ -1840,19 +1840,19 @@ class PoreKit:
                         slx = 0
                     data["Interior"][
                         "    Pore " + str(i + 1) + " Number of single silanol groups"
-                    ] = ("%i" % sl)
+                    ] = "%i" % sl
                     data["Exterior"][
                         "    Pore " + str(i + 1) + " Number of single silanol groups"
                     ] = " "
                     data["Interior"][
                         "    Pore " + str(i + 1) + " Number of geminal silanol groups"
-                    ] = ("%i" % slg)
+                    ] = "%i" % slg
                     data["Exterior"][
                         "    Pore " + str(i + 1) + " Number of geminal silanol groups"
                     ] = " "
                     data["Interior"][
                         "    Pore " + str(i + 1) + " Number of siloxane bridges"
-                    ] = ("%i" % slx)
+                    ] = "%i" % slx
                     data["Exterior"][
                         "    Pore " + str(i + 1) + " Number of siloxane bridges"
                     ] = " "
@@ -1888,7 +1888,7 @@ class PoreKit:
                     data["Interior"][
                         "    Unassigned binding sites"
                         + " Number of single silanol groups"
-                    ] = ("%i" % sl)
+                    ] = "%i" % sl
                     data["Exterior"][
                         "    Unassigned binding sites"
                         + " Number of single silanol groups"
@@ -1896,14 +1896,14 @@ class PoreKit:
                     data["Interior"][
                         "    Unassigned binding sites"
                         + " Number of geminal silanol groups"
-                    ] = ("%i" % slg)
+                    ] = "%i" % slg
                     data["Exterior"][
                         "    Unassigned binding sites"
                         + " Number of geminal silanol groups"
                     ] = " "
                     data["Interior"][
                         "    Unassigned binding sites" + " Number of siloxane bridges"
-                    ] = ("%i" % slx)
+                    ] = "%i" % slx
                     data["Exterior"][
                         "    Unassigned binding sites" + " Number of siloxane bridges"
                     ] = " "
@@ -1976,7 +1976,7 @@ class PoreKit:
                                 + " Number of "
                                 + mol
                                 + " groups"
-                            ] = ("%i" % mol_num)
+                            ] = "%i" % mol_num
                             data["Exterior"][
                                 "    Unassigned binding sites"
                                 + " Number of "
@@ -2017,7 +2017,7 @@ class PoreKit:
                                 + " Number of "
                                 + mol
                                 + " groups"
-                            ] = ("%i" % mol_num)
+                            ] = "%i" % mol_num
                             data["Exterior"][
                                 "    Pore "
                                 + str(i + 1)

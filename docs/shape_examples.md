@@ -20,11 +20,23 @@ pore.build()
 pore.exterior(5, hydro=6.06)
 
 # Drill a cylinder in the SiO2 block with a diameter of 5 nm and inner silanol concentration of 6.06 mumol/m2
-pore.add_shape(pore.shape_cylinder(5, 10, [5.5, 5.5, 5]), section={"x": [], "y": [], "z": [0, 10]}, hydro=6.06)
+pore.add_shape(
+    pore.shape_cylinder(5, 10, [5.5, 5.5, 5]),
+    section={"x": [], "y": [], "z": [0, 10]},
+    hydro=6.06,
+)
 pore.prepare()
 
 # Replace silanol on the outer surface with TMS
-pore.attach(pms.gen.tms(), mount=0, axis=[1, 2], amount=6.06, site_type="ex", inp="molar", scale=0.5)
+pore.attach(
+    pms.gen.tms(),
+    mount=0,
+    axis=[1, 2],
+    amount=6.06,
+    site_type="ex",
+    inp="molar",
+    scale=0.5,
+)
 
 # Create the structure
 pore.finalize()
@@ -59,7 +71,15 @@ pore.add_shape(pore.shape_cylinder(5, 10, [8, 8, 5]), hydro=6.06)
 pore.prepare()
 
 # Replace silanol on the outer surface with TMS
-pore.attach(pms.gen.tms(), mount=0, axis=[1, 2], amount=6.06, site_type="ex", inp="molar", scale=0.5)
+pore.attach(
+    pms.gen.tms(),
+    mount=0,
+    axis=[1, 2],
+    amount=6.06,
+    site_type="ex",
+    inp="molar",
+    scale=0.5,
+)
 
 # Create the structure
 pore.finalize()
@@ -97,7 +117,15 @@ pore.add_shape(pore.shape_cylinder(5, 10, [3, 3, 5]), hydro=6.06)
 pore.prepare()
 
 # Replace silanol on the outer surface with TMS
-pore.attach(pms.gen.tms(), mount=0, axis=[1, 2], amount=6.06, site_type="ex", inp="molar", scale=0.5)
+pore.attach(
+    pms.gen.tms(),
+    mount=0,
+    axis=[1, 2],
+    amount=6.06,
+    site_type="ex",
+    inp="molar",
+    scale=0.5,
+)
 
 # Create the structure
 pore.finalize()
@@ -132,17 +160,43 @@ pore.build()
 pore.exterior(5, hydro=6.06)
 
 # Drill three cylinders with the same central in x,y direction
-pore.add_shape(pore.shape_cylinder(5.0, 10, [5.5, 5.5, 5]),    hydro=6.06)  # shape_00
-pore.add_shape(pore.shape_cylinder(5.0, 5,  [5.5, 5.5, 12.5]), hydro=6.06)  # shape_01
-pore.add_shape(pore.shape_cylinder(5.0, 10, [5.5, 5.5, 20]),   hydro=6.06)  # shape_02
+pore.add_shape(pore.shape_cylinder(5.0, 10, [5.5, 5.5, 5]), hydro=6.06)  # shape_00
+pore.add_shape(pore.shape_cylinder(5.0, 5, [5.5, 5.5, 12.5]), hydro=6.06)  # shape_01
+pore.add_shape(pore.shape_cylinder(5.0, 10, [5.5, 5.5, 20]), hydro=6.06)  # shape_02
 pore.prepare()
 
 # Replace silanol on the outer surface with TMS
-pore.attach(pms.gen.tms(), mount=0, axis=[1, 2], amount=6.06, site_type="ex", inp="molar", scale=0.5)
+pore.attach(
+    pms.gen.tms(),
+    mount=0,
+    axis=[1, 2],
+    amount=6.06,
+    site_type="ex",
+    inp="molar",
+    scale=0.5,
+)
 
 # Replace silanol on the inner surface with TMS for shape 0 and shape 2
-pore.attach(pms.gen.tms(), mount=0, axis=[1, 2], amount=6.06, shape="shape_00", site_type="in", inp="molar", scale=0.5)
-pore.attach(pms.gen.tms(), mount=0, axis=[1, 2], amount=6.06, shape="shape_02", site_type="in", inp="molar", scale=0.5)
+pore.attach(
+    pms.gen.tms(),
+    mount=0,
+    axis=[1, 2],
+    amount=6.06,
+    shape="shape_00",
+    site_type="in",
+    inp="molar",
+    scale=0.5,
+)
+pore.attach(
+    pms.gen.tms(),
+    mount=0,
+    axis=[1, 2],
+    amount=6.06,
+    shape="shape_02",
+    site_type="in",
+    inp="molar",
+    scale=0.5,
+)
 
 # Create the structure
 pore.finalize()
@@ -172,15 +226,23 @@ pore.build()
 pore.exterior(5, hydro=6.06)
 
 # Build cone-connected multi-pore system
-pore.add_shape(pore.shape_cylinder(5,   8, [5.5, 5.5, 4]),  hydro=6.06)
-pore.add_shape(pore.shape_cone(4, 3, 2,    [5.5, 5.5, 9]),  hydro=6.06)
+pore.add_shape(pore.shape_cylinder(5, 8, [5.5, 5.5, 4]), hydro=6.06)
+pore.add_shape(pore.shape_cone(4, 3, 2, [5.5, 5.5, 9]), hydro=6.06)
 pore.add_shape(pore.shape_cylinder(2.5, 10, [5.5, 5.5, 15]), hydro=6.06)
 pore.add_shape(pore.shape_cone(3.4, 4.1, 2, [5.5, 5.5, 21]), hydro=6.06)
-pore.add_shape(pore.shape_cylinder(5,   8, [5.5, 5.5, 26]), hydro=6.06)
+pore.add_shape(pore.shape_cylinder(5, 8, [5.5, 5.5, 26]), hydro=6.06)
 pore.prepare()
 
 # Replace silanol on the outer surface with TMS
-pore.attach(pms.gen.tms(), mount=0, axis=[1, 2], amount=6.06, site_type="ex", inp="molar", scale=0.5)
+pore.attach(
+    pms.gen.tms(),
+    mount=0,
+    axis=[1, 2],
+    amount=6.06,
+    site_type="ex",
+    inp="molar",
+    scale=0.5,
+)
 
 # Create the structure
 pore.finalize()

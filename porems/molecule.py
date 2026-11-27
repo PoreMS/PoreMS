@@ -63,9 +63,7 @@ class Molecule:
         self._mass = 0
 
         self._atom_list = []
-        self._pos_list = (
-            []
-        )  # list of [x, y, z] — fast to append, vectorised on bulk ops
+        self._pos_list = []  # list of [x, y, z] — fast to append, vectorised on bulk ops
 
         # Check data input
         if inp is None:
@@ -81,8 +79,7 @@ class Molecule:
                 self._pos_list = [[0.0, 0.0, 0.0] for _ in inp]
 
     def __setstate__(self, state):
-        """Convert a position list from the old atom list to ensure backward compatibilit
-        """
+        """Convert a position list from the old atom list to ensure backward compatibilit"""
         if "_pos_list" not in state:
             state["_pos_list"] = [
                 list(atom.__dict__["_pos"]) for atom in state["_atom_list"]
