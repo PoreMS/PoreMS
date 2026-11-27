@@ -1,5 +1,3 @@
-import matplotlib.pyplot as plt
-
 import porems as pms
 
 
@@ -12,7 +10,7 @@ def test_utils():
         file_out.write("TEST")
     pms.utils.copy(file_link, file_link + "t")
     pms.utils.replace(file_link + "t", "TEST", "DOTA")
-    with open(file_link + "t", "r") as file_in:
+    with open(file_link + "t") as file_in:
         for line in file_in:
             assert line == "DOTA\n"
 
@@ -64,7 +62,6 @@ def test_geometry():
     assert pms.geom.rotate(vec_a, "h", 90, True) is None
 
     # Return types: all scalar functions return plain Python types (not numpy)
-    import math as _math
 
     assert isinstance(pms.geom.dot_product(vec_a, vec_b), (int, float))
     assert isinstance(pms.geom.length(vec_a), float)

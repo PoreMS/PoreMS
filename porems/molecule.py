@@ -134,7 +134,7 @@ class Molecule:
         atom_list = []
         pos_list = []
 
-        with open(file_path, "r") as file_in:
+        with open(file_path) as file_in:
             for line_idx, line in enumerate(file_in):
                 line_val = line.split()
                 is_add = False

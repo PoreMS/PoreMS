@@ -1,9 +1,7 @@
 import matplotlib.pyplot as plt
-
 import pytest
 
 import porems as pms
-
 
 pytestmark = pytest.mark.slow
 

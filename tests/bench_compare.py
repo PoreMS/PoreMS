@@ -18,7 +18,6 @@ import os
 import subprocess
 import sys
 import tempfile
-import time
 import venv
 
 # ---------------------------------------------------------------------------
@@ -63,11 +62,11 @@ def _make_bench_script(cases):
     ]
     for label, expr in cases:
         lines += [
-            f"t0 = time.perf_counter()",
-            f"try:",
+            "t0 = time.perf_counter()",
+            "try:",
             f"    {expr}",
             f"    results[{label!r}] = round(time.perf_counter() - t0, 3)",
-            f"except Exception as e:",
+            "except Exception as e:",
             f"    results[{label!r}] = f'ERROR: {{e}}'",
         ]
     lines.append("print(json.dumps(results))")
@@ -228,7 +227,7 @@ def main():
         print(f"\n[1/2] Installing PyPI porems ({pypi_version}) ...", flush=True)
         pypi_python = _create_pypi_venv(args.pypi, tmpdir)
 
-        print(f"\n[1/2] Running benchmarks with PyPI version ...", flush=True)
+        print("\n[1/2] Running benchmarks with PyPI version ...", flush=True)
         pypi_res = run_benchmarks(pypi_python, script, cwd=tmpdir)
 
         # Detect the actual installed version from the venv via pip show
@@ -246,9 +245,9 @@ def main():
                 break
 
         # ---- Local version ------------------------------------------------
-        print(f"\n[2/2] Installing local build ...", flush=True)
+        print("\n[2/2] Installing local build ...", flush=True)
         local_python = _create_local_venv(tmpdir)
-        print(f"\n[2/2] Running benchmarks with local build ...", flush=True)
+        print("\n[2/2] Running benchmarks with local build ...", flush=True)
         local_res = run_benchmarks(local_python, script, cwd=tmpdir)
 
         # ---- Report -------------------------------------------------------

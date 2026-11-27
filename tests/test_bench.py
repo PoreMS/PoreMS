@@ -12,9 +12,10 @@ for slower machines.
 
 import os
 import time
-import pytest
-import porems as pms
 
+import pytest
+
+import porems as pms
 
 pytestmark = pytest.mark.bench
 
