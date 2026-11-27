@@ -1,0 +1,62 @@
+cff-version: 1.2.0
+message: "If you use PoreMS in your research, please cite the article below and the Zenodo DOI of the PoreMS version you used."
+title: "PoreMS"
+type: software
+version: 0.3.0
+date-released: 2024-11-02
+license: GPL-3.0-or-later
+repository-code: "https://github.com/PoreMS/PoreMS"
+url: "https://porems.github.io/PoreMS/"
+doi: "10.5281/zenodo.14028652"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.3580612"
+    description: "Concept DOI, resolves to the latest version"
+abstract: "Pore generator for molecular simulations: builds silica pore structures with user-defined geometry and surface functionalisation."
+keywords:
+  - pore
+  - nanopore
+  - silica
+  - molecular dynamics
+  - simulation
+  - structure generation
+  - GROMACS
+authors:
+  - family-names: Kraus
+    given-names: Hamzeh
+    email: kraus@itt.uni-stuttgart.de
+    affiliation: "University of Stuttgart"
+    orcid: "https://orcid.org/0000-0001-9643-4839"
+  - family-names: Högler
+    given-names: Marc
+    email: hoegler@itt.uni-stuttgart.de
+    affiliation: "University of Stuttgart"
+    orcid: "https://orcid.org/0000-0002-8325-7789"
+  - family-names: Hansen
+    given-names: Niels
+    email: hansen@itt.uni-stuttgart.de
+    affiliation: "University of Stuttgart"
+    orcid: "https://orcid.org/0000-0003-4366-6120"
+preferred-citation:
+  type: article
+  title: "PoreMS: a software tool for generating silica pore models with user-defined surface functionalisation and pore dimensions"
+  journal: "Molecular Simulation"
+  year: 2021
+  volume: 47
+  issue: 4
+  start: 306
+  end: 316
+  doi: "10.1080/08927022.2020.1871478"
+  authors:
+    - family-names: Kraus
+      given-names: Hamzeh
+    - family-names: Rybka
+      given-names: Julia
+    - family-names: Höltzel
+      given-names: Alexandra
+    - family-names: Trebel
+      given-names: Nicole
+    - family-names: Tallarek
+      given-names: Ulrich
+    - family-names: Hansen
+      given-names: Niels
