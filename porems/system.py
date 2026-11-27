@@ -363,31 +363,29 @@ class PoreKit:
 
                 # If sections are given
                 if self._is_section:
-                    for i in range(len(self._shapes)):
-                        # Check if position within section
-                        for i, section in enumerate(self._sections):
-                            if self._shapes[i][1].get_inp()["central"] == [0, 0, 1]:
-                                is_in = []
-                                for dim in range(3):
-                                    if dim == 2:
-                                        # is_in.append(pos[dim]>=self._shapes[i][1].get_inp()["centroid"][dim]-self._shapes[i][1].get_inp()["length"]/2 and pos[dim]<=self._shapes[i][1].get_inp()["centroid"][dim]+self._shapes[i][1].get_inp()["length"]/2)
-                                        is_in.append(self._shapes[i][1].is_in(pos))
+                    # Check if position within section
+                    for i in range(len(self._sections)):
+                        if self._shapes[i][1].get_inp()["central"] == [0, 0, 1]:
+                            is_in = []
+                            for dim in range(3):
+                                if dim == 2:
+                                    # is_in.append(pos[dim]>=self._shapes[i][1].get_inp()["centroid"][dim]-self._shapes[i][1].get_inp()["length"]/2 and pos[dim]<=self._shapes[i][1].get_inp()["centroid"][dim]+self._shapes[i][1].get_inp()["length"]/2)
+                                    is_in.append(self._shapes[i][1].is_in(pos))
+                                else:
+                                    inp_i = self._shapes[i][1].get_inp()
+                                    if "diameter_1" in inp_i:
+                                        dia = (
+                                            inp_i["diameter_1"] + inp_i["diameter_2"]
+                                        ) / 2
                                     else:
-                                        inp_i = self._shapes[i][1].get_inp()
-                                        if "diameter_1" in inp_i:
-                                            dia = (
-                                                inp_i["diameter_1"]
-                                                + inp_i["diameter_2"]
-                                            ) / 2
-                                        else:
-                                            dia = inp_i["diameter"]
-                                        is_in.append(
-                                            inp_i["centroid"][dim] - dia / 2
-                                            <= pos[dim]
-                                            <= inp_i["centroid"][dim] + dia / 2
-                                        )
-                                if sum(is_in) == 3:
-                                    min_len_id = i
+                                        dia = inp_i["diameter"]
+                                    is_in.append(
+                                        inp_i["centroid"][dim] - dia / 2
+                                        <= pos[dim]
+                                        <= inp_i["centroid"][dim] + dia / 2
+                                    )
+                            if sum(is_in) == 3:
+                                min_len_id = i
             else:
                 min_len_id = 0
 
