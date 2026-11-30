@@ -80,6 +80,7 @@ markers = [
 [tool.coverage.run]
 source_pkgs = ["porems"]
 branch = true
+patch = ["subprocess"]
 
 [tool.coverage.report]
 show_missing = true
