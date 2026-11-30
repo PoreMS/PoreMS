@@ -32,6 +32,12 @@ class PoreKit:
     def __setstate__(self, state):
         # For old obj files
         state.setdefault("sites_shape", {})
+        # Old obj files stored attached-molecule counts as lists of ones
+        pore = state.get("_pore")
+        for counts in getattr(pore, "sites_attach_mol", {}).values():
+            for key, val in counts.items():
+                if isinstance(val, list):
+                    counts[key] = len(val)
         self.__dict__.update(state)
 
     def structure(self, structure):

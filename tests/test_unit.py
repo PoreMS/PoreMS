@@ -273,3 +273,18 @@ def test_store():
 
     pms.Store({})
     assert pms.Store(mol).top() is None
+
+
+def test_porekit_setstate_legacy_attach_counts():
+    # Old obj files stored attached-molecule counts as lists of ones
+    class LegacyPore:
+        pass
+
+    pore = LegacyPore()
+    pore.sites_attach_mol = {0: {"TMS": [1] * 79, "SL": [1] * 33, "SLG": 4}}
+
+    kit = pms.PoreKit.__new__(pms.PoreKit)
+    kit.__setstate__({"_pore": pore})
+
+    assert kit._pore.sites_attach_mol == {0: {"TMS": 79, "SL": 33, "SLG": 4}}
+    assert kit.sites_shape == {}
