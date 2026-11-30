@@ -1,3 +1,5 @@
+import math
+
 import matplotlib.pyplot as plt
 import pytest
 
@@ -711,36 +713,42 @@ def test_pore_capsule():
     }
 
 
-@pytest.mark.xfail(
-    reason=(
-        "Open: about 135 Si atoms outside the pore radius keep unsaturated bonds, "
-        "the number varies between runs. Most sit within 0.3 nm of the pore wall, "
-        "which the 1.5 nm threshold (the pore radius) counts as bulk; about 40 "
-        "are isolated Si atoms without any bond deeper in the matrix."
-    ),
-    strict=False,
-)
 def test_amorph_no_interior_sioh():
-    """After prepare(), no Si in the pore interior should have unsaturated bonds
-    — only surface Si atoms should carry OH groups."""
-    pore = pms.PoreAmorphCylinder(3.0, res=0)
+    """After prepare(), only Si atoms at the pore wall may miss an oxygen.
+
+    Two kinds of Si keep fewer bonds in the matrix than they started with, and
+    neither is a defect:
+
+    - Si removed by the surface rules of Coasne et al. in ``Pore.prepare()``
+      lose all their bonds and are not written to the structure;
+    - Si joined by a siloxane bridge lose their silanol oxygen, because the
+      bridging oxygen is a separate SLX molecule outside the matrix.
+
+    So every Si that is still bound and misses an oxygen has to be one end of
+    a siloxane bridge, and it has to sit at the wall, not 1 nm or more inside
+    the silica.
+    """
+    radius = 1.5
+    pore = pms.PoreAmorphCylinder(2 * radius, res=0)
     matrix = pore._pore._matrix.get_matrix()
     block = pore._pore.get_block()
     box = block.get_box()
-    cx = box[0] / 2
-    cy = box[1] / 2
-    # interior is at least 1 nm from pore wall — Si here must be fully saturated
-    bulk_si_with_free_bonds = [
+
+    def dist_axis(atom):
+        x, y, _ = block.pos(atom)
+        return math.hypot(x - box[0] / 2, y - box[1] / 2)
+
+    si_missing_o = [
         atom
         for atom, props in matrix.items()
         if block.get_atom_type(atom) == "Si"
-        and len(props["atoms"]) < props["bonds"]
-        and ((block.pos(atom)[0] - cx) ** 2 + (block.pos(atom)[1] - cy) ** 2)
-        > (1.5) ** 2
+        and 0 < len(props["atoms"]) < props["bonds"]
     ]
-    assert bulk_si_with_free_bonds == [], (
-        f"{len(bulk_si_with_free_bonds)} bulk Si atoms have unsaturated bonds"
-    )
+    num_slx = len(pore._pore.get_mol_dict().get("SLX", []))
+
+    assert num_slx > 0
+    assert len(si_missing_o) == 2 * num_slx
+    assert [atom for atom in si_missing_o if dist_axis(atom) > radius + 1] == []
 
 
 def test_attach_special_point_symmetry():
