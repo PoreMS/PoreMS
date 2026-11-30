@@ -6,7 +6,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/PoreMS/PoreMS/ci.yml?branch=main&label=CI)](https://github.com/PoreMS/PoreMS/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/github/actions/workflow/status/PoreMS/PoreMS/docs.yml?branch=main&label=docs)](https://porems.github.io/PoreMS/)
 [![CodeQL](https://img.shields.io/github/actions/workflow/status/PoreMS/PoreMS/codeql.yml?branch=main&label=CodeQL)](https://github.com/PoreMS/PoreMS/actions/workflows/codeql.yml)
-[![codecov](https://img.shields.io/codecov/c/github/PoreMS/PoreMS?label=coverage)](https://codecov.io/gh/PoreMS/PoreMS)
+[![codecov](https://img.shields.io/codecov/c/github/PoreMS/PoreMS/main?label=coverage)](https://codecov.io/gh/PoreMS/PoreMS)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.14028652.svg)](https://doi.org/10.5281/zenodo.14028652)
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/)
 [![License: GPLv3](https://img.shields.io/github/license/PoreMS/PoreMS)](LICENSE)
