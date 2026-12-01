@@ -87,3 +87,9 @@ def test_attach_removes_every_used_site(kit, shape):
     sites = kit._pore.get_sites()
     for shape_sites in kit._pore.sites_sl_shape.values():
         assert all(sites[si]["state"] for si in shape_sites)
+
+
+@pytest.mark.parametrize(("shape", "index"), [("shape_02", 2), ("shape_12", 12)])
+def test_shape_index(shape, index):
+    """The whole number counts, not only the last digit."""
+    assert pms.PoreKit._shape_index(shape) == index

@@ -541,6 +541,22 @@ class PoreKit:
         """
         return [0, 0, -1] if pos[2] < self.centroid()[2] else [0, 0, 1]
 
+    @staticmethod
+    def _shape_index(shape):
+        """Return the index of a shape id such as ``"shape_02"``.
+
+        Parameters
+        ----------
+        shape : string
+            Shape id as written to the yml file, ``"shape_" + "%02i" % index``
+
+        Returns
+        -------
+        index : integer
+            Shape index
+        """
+        return int(str(shape).rsplit("_", 1)[-1])
+
     def _remove_used_shape_sites(self):
         """Remove the binding sites that are no longer free from the site
         lists of the shapes."""
@@ -791,7 +807,8 @@ class PoreKit:
             if site_type == "in" and shape != "all":
                 amount = int(
                     pms.utils.mumol_m2_to_mols(
-                        amount, self.surface(is_sum=False)[site_type][int(shape[-1])]
+                        amount,
+                        self.surface(is_sum=False)[site_type][self._shape_index(shape)],
                     )
                 )
             elif site_type == "in" and shape == "all":
@@ -811,7 +828,7 @@ class PoreKit:
         # Input percent
         elif inp == "percent":
             if site_type == "in" and shape != "all":
-                sites = self._pore.sites_sl_shape[int(shape[-1])]
+                sites = self._pore.sites_sl_shape[self._shape_index(shape)]
                 num_oh = len(sites)
                 num_oh += sum(
                     [
@@ -885,7 +902,7 @@ class PoreKit:
             )
         # Attachment in interior (for a specific shape)
         elif site_type == "in" and shape != "all":
-            sites = self._pore.sites_sl_shape[int(shape[-1])]
+            sites = self._pore.sites_sl_shape[self._shape_index(shape)]
             mols = self._pore.attach(
                 mol,
                 mount,
@@ -904,7 +921,7 @@ class PoreKit:
             # Remove Si sites which are no longer free
             self._remove_used_shape_sites()
             # Count type and number of attach molecules
-            self._count_attached(int(shape[-1]), mols)
+            self._count_attached(self._shape_index(shape), mols)
         # Attachment in interior (in all shapes)
         elif shape == "all" and site_type == "in":
             mols = []
