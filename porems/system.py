@@ -541,6 +541,31 @@ class PoreKit:
         """
         return [0, 0, -1] if pos[2] < self.centroid()[2] else [0, 0, 1]
 
+    def _remove_used_shape_sites(self):
+        """Remove the binding sites that are no longer free from the site
+        lists of the shapes."""
+        for shape_sites in self._pore.sites_sl_shape.values():
+            shape_sites[:] = [
+                si for si in shape_sites if self._pore._sites[si]["state"]
+            ]
+
+    def _count_attached(self, shape_idx, mols):
+        """Count the attached molecules of a shape by their short name,
+        silanol groups excluded.
+
+        Parameters
+        ----------
+        shape_idx : integer
+            Shape index as used in ``sites_attach_mol``
+        mols : list
+            Attached molecules
+        """
+        counts = self._pore.sites_attach_mol[shape_idx]
+        for attached in mols:
+            short = attached.get_short()
+            if short not in ["SL", "SLG"]:
+                counts[short] = counts.get(short, 0) + 1
+
     def _siloxane(self, site_type, slx_dist=(0.507 - 1e-2, 0.507 + 1e-2)):
         """Attach siloxane bridges using function
         :func:`porems.pore.Pore.siloxane`.
@@ -877,28 +902,15 @@ class PoreKit:
                 is_g=is_g,
             )
             # Remove Si sites which are no longer free
-            for i in self._pore.sites_sl_shape:
-                for si in self._pore.sites_sl_shape[i]:
-                    state = self._pore._sites[si]["state"]
-                    if not state:
-                        self._pore.sites_sl_shape[i].remove(si)
+            self._remove_used_shape_sites()
             # Count type and number of attach molecules
-            for mol in mols:
-                if mol.get_short() not in ["SL", "SLG"]:
-                    if mol.get_short() in self._pore.sites_attach_mol[int(shape[-1])]:
-                        self._pore.sites_attach_mol[int(shape[-1])][
-                            mol.get_short()
-                        ] += 1
-                    else:
-                        self._pore.sites_attach_mol[int(shape[-1])][mol.get_short()] = 0
-                        self._pore.sites_attach_mol[int(shape[-1])][
-                            mol.get_short()
-                        ] += 1
+            self._count_attached(int(shape[-1]), mols)
         # Attachment in interior (in all shapes)
         elif shape == "all" and site_type == "in":
+            mols = []
             for sites_shape_idx in self._pore.sites_sl_shape:
                 sites = self._pore.sites_sl_shape[sites_shape_idx]
-                mols = self._pore.attach(
+                shape_mols = self._pore.attach(
                     mol,
                     mount,
                     axis,
@@ -914,24 +926,15 @@ class PoreKit:
                     is_g=is_g,
                 )
                 # Remove Si sites which are no longer free
-                for i in self._pore.sites_sl_shape:
-                    for si in self._pore.sites_sl_shape[i]:
-                        state = self._pore._sites[si]["state"]
-                        if not state:
-                            self._pore.sites_sl_shape[i].remove(si)
+                self._remove_used_shape_sites()
                 # Count type and number of attach molecules
-                for mol in mols:
-                    if mol.get_short() not in ["SL", "SLG"]:
-                        if mol.get_short() in self._pore.sites_attach_mol[i]:
-                            self._pore.sites_attach_mol[i][mol.get_short()] += 1
-                        else:
-                            self._pore.sites_attach_mol[i][mol.get_short()] = 0
-                            self._pore.sites_attach_mol[i][mol.get_short()] += 1
+                self._count_attached(sites_shape_idx, shape_mols)
+                mols.extend(shape_mols)
 
         # Add to sorting list
-        for mol in mols:
-            if mol.get_short() not in self._sort_list:
-                self._sort_list.append(mol.get_short())
+        for attached in mols:
+            if attached.get_short() not in self._sort_list:
+                self._sort_list.append(attached.get_short())
 
         # Restore unassigned-sites bucket
         if shape == "all" and _saved_unassigned is not None:
