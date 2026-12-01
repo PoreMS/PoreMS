@@ -32,6 +32,12 @@ class PoreKit:
     def __setstate__(self, state):
         # For old obj files
         state.setdefault("sites_shape", {})
+        # Old obj files stored attached-molecule counts as lists of ones
+        pore = state.get("_pore")
+        for counts in getattr(pore, "sites_attach_mol", {}).values():
+            for key, val in counts.items():
+                if isinstance(val, list):
+                    counts[key] = len(val)
         self.__dict__.update(state)
 
     def structure(self, structure):
@@ -47,7 +53,7 @@ class PoreKit:
         self._box = self._block.get_box()
         self._centroid = self._block.centroid()
 
-    def build(self, bonds=[0.155 - 1e-2, 0.155 + 1e-2]):
+    def build(self, bonds=(0.155 - 1e-2, 0.155 + 1e-2)):
         """Process provided structure to build connectivity matrix.
 
         Parameters
@@ -363,31 +369,29 @@ class PoreKit:
 
                 # If sections are given
                 if self._is_section:
-                    for i in range(len(self._shapes)):
-                        # Check if position within section
-                        for i, section in enumerate(self._sections):
-                            if self._shapes[i][1].get_inp()["central"] == [0, 0, 1]:
-                                is_in = []
-                                for dim in range(3):
-                                    if dim == 2:
-                                        # is_in.append(pos[dim]>=self._shapes[i][1].get_inp()["centroid"][dim]-self._shapes[i][1].get_inp()["length"]/2 and pos[dim]<=self._shapes[i][1].get_inp()["centroid"][dim]+self._shapes[i][1].get_inp()["length"]/2)
-                                        is_in.append(self._shapes[i][1].is_in(pos))
+                    # Check if position within section
+                    for i in range(len(self._sections)):
+                        if self._shapes[i][1].get_inp()["central"] == [0, 0, 1]:
+                            is_in = []
+                            for dim in range(3):
+                                if dim == 2:
+                                    # is_in.append(pos[dim]>=self._shapes[i][1].get_inp()["centroid"][dim]-self._shapes[i][1].get_inp()["length"]/2 and pos[dim]<=self._shapes[i][1].get_inp()["centroid"][dim]+self._shapes[i][1].get_inp()["length"]/2)
+                                    is_in.append(self._shapes[i][1].is_in(pos))
+                                else:
+                                    inp_i = self._shapes[i][1].get_inp()
+                                    if "diameter_1" in inp_i:
+                                        dia = (
+                                            inp_i["diameter_1"] + inp_i["diameter_2"]
+                                        ) / 2
                                     else:
-                                        inp_i = self._shapes[i][1].get_inp()
-                                        if "diameter_1" in inp_i:
-                                            dia = (
-                                                inp_i["diameter_1"]
-                                                + inp_i["diameter_2"]
-                                            ) / 2
-                                        else:
-                                            dia = inp_i["diameter"]
-                                        is_in.append(
-                                            inp_i["centroid"][dim] - dia / 2
-                                            <= pos[dim]
-                                            <= inp_i["centroid"][dim] + dia / 2
-                                        )
-                                if sum(is_in) == 3:
-                                    min_len_id = i
+                                        dia = inp_i["diameter"]
+                                    is_in.append(
+                                        inp_i["centroid"][dim] - dia / 2
+                                        <= pos[dim]
+                                        <= inp_i["centroid"][dim] + dia / 2
+                                    )
+                            if sum(is_in) == 3:
+                                min_len_id = i
             else:
                 min_len_id = 0
 
@@ -434,7 +438,7 @@ class PoreKit:
         self.sites_sl_shape = {}
 
         # Loop over the shapes
-        for i, shape in enumerate(self._shapes):
+        for i in range(len(self._shapes)):
             self.sites_sl_shape[i] = []
             self.sites = []
 
@@ -537,7 +541,7 @@ class PoreKit:
         """
         return [0, 0, -1] if pos[2] < self.centroid()[2] else [0, 0, 1]
 
-    def _siloxane(self, site_type, slx_dist=[0.507 - 1e-2, 0.507 + 1e-2]):
+    def _siloxane(self, site_type, slx_dist=(0.507 - 1e-2, 0.507 + 1e-2)):
         """Attach siloxane bridges using function
         :func:`porems.pore.Pore.siloxane`.
 
@@ -559,7 +563,7 @@ class PoreKit:
             self.sites_shape = {}  # Index of the binding sites
             self._pore.sites_attach_mol = {}  # number of attach molecules
             # Loop over the shapes
-            for i, shapes in enumerate(self._shapes):
+            for i, _shapes in enumerate(self._shapes):
                 self.sites_shape[i] = []
                 self._pore.sites_attach_mol[i] = {}
             # Bucket for binding sites not assigned to any specific shape
@@ -642,19 +646,24 @@ class PoreKit:
 
             # Amount - Connect two oxygen to one siloxane
             amount = []
-            for hydro, surface, sites in zip(
-                hydro, self.surface(is_sum=False)[site_type], self.sites_shape.values()
+            for hydro_shape, surface, sites in zip(
+                hydro,
+                self.surface(is_sum=False)[site_type],
+                self.sites_shape.values(),
+                strict=False,
             ):
-                oh = len(sum([site_list[site]["o"] for site in sites], []))
-                oh_goal = pms.utils.mumol_m2_to_mols(hydro, surface)
+                oh = sum(len(site_list[site]["o"]) for site in sites)
+                oh_goal = pms.utils.mumol_m2_to_mols(hydro_shape, surface)
                 amount.append(round((oh - oh_goal) / 2))
 
             # Fill siloxane
-            for amount, sites in zip(amount, self.sites_shape.items()):
-                if amount > 0:
+            for amount_shape, sites in zip(
+                amount, self.sites_shape.items(), strict=False
+            ):
+                if amount_shape > 0:
                     # Run attachment
                     mols = self._pore.siloxane(
-                        sites[1], amount, slx_dist=slx_dist, site_type=site_type
+                        sites[1], amount_shape, slx_dist=slx_dist, site_type=site_type
                     )
                     for mol in mols:
                         # Count the numbers of attached siloxane
@@ -670,7 +679,7 @@ class PoreKit:
                             self._sort_list.append(mol.get_short())
         else:
             # Amount - Connect two oxygen to one siloxane
-            oh = len(sum([site_list[site]["o"] for site in sites], []))
+            oh = sum(len(site_list[site]["o"]) for site in sites)
             oh_goal = pms.utils.mumol_m2_to_mols(hydro, self.surface()[site_type])
             amount = round((oh - oh_goal) / 2)
 
@@ -1010,7 +1019,7 @@ class PoreKit:
                 self._sort_list.append(mol.get_short())
 
         # Fill silanol on the interior surface
-        for i, sites in self._pore.sites_sl_shape.items():
+        for _i, sites in self._pore.sites_sl_shape.items():
             mols_in = self._pore.fill_sites(sites, "in") if self._site_in else []
             for mol in mols_in:
                 if mol.get_short() not in self._sort_list:
@@ -1202,7 +1211,7 @@ class PoreKit:
         r_bar_in = [sum(r) / len(r) if r else 0 for r in radii_in]
         r_q_in = [
             math.sqrt(sum((r_i - r_bar) ** 2 for r_i in r) / len(r)) if r else 0
-            for r, r_bar in zip(radii_in, r_bar_in)
+            for r, r_bar in zip(radii_in, r_bar_in, strict=False)
         ]
 
         # Exterior
@@ -1464,15 +1473,10 @@ class PoreKit:
         # OH allocation
         alloc["OH"] = {"in": [0, 0, 0], "ex": [0, 0, 0]}
         for site_type in ["in", "ex"]:
-            num_oh = len(
-                sum(
-                    [
-                        x["o"]
-                        for x in self._pore.get_sites().values()
-                        if x["type"] == site_type
-                    ],
-                    [],
-                )
+            num_oh = sum(
+                len(x["o"])
+                for x in self._pore.get_sites().values()
+                if x["type"] == site_type
             )
             for mol in site_dict[site_type].keys():
                 num_oh -= (
@@ -1496,15 +1500,10 @@ class PoreKit:
         # Hydroxylation - Total number of binding sites
         alloc["Hydro"] = {"in": [0, 0, 0], "ex": [0, 0, 0]}
         for site_type in ["in", "ex"]:
-            num_tot = len(
-                sum(
-                    [
-                        x["o"]
-                        for x in self._pore.get_sites().values()
-                        if x["type"] == site_type
-                    ],
-                    [],
-                )
+            num_tot = sum(
+                len(x["o"])
+                for x in self._pore.get_sites().values()
+                if x["type"] == site_type
             )
 
             # num_tot = num_tot-num_in_ex if site_type=="ex" else num_tot+num_in_ex
@@ -1840,19 +1839,19 @@ class PoreKit:
                         slx = 0
                     data["Interior"][
                         "    Pore " + str(i + 1) + " Number of single silanol groups"
-                    ] = ("%i" % sl)
+                    ] = "%i" % sl
                     data["Exterior"][
                         "    Pore " + str(i + 1) + " Number of single silanol groups"
                     ] = " "
                     data["Interior"][
                         "    Pore " + str(i + 1) + " Number of geminal silanol groups"
-                    ] = ("%i" % slg)
+                    ] = "%i" % slg
                     data["Exterior"][
                         "    Pore " + str(i + 1) + " Number of geminal silanol groups"
                     ] = " "
                     data["Interior"][
                         "    Pore " + str(i + 1) + " Number of siloxane bridges"
-                    ] = ("%i" % slx)
+                    ] = "%i" % slx
                     data["Exterior"][
                         "    Pore " + str(i + 1) + " Number of siloxane bridges"
                     ] = " "
@@ -1888,7 +1887,7 @@ class PoreKit:
                     data["Interior"][
                         "    Unassigned binding sites"
                         + " Number of single silanol groups"
-                    ] = ("%i" % sl)
+                    ] = "%i" % sl
                     data["Exterior"][
                         "    Unassigned binding sites"
                         + " Number of single silanol groups"
@@ -1896,14 +1895,14 @@ class PoreKit:
                     data["Interior"][
                         "    Unassigned binding sites"
                         + " Number of geminal silanol groups"
-                    ] = ("%i" % slg)
+                    ] = "%i" % slg
                     data["Exterior"][
                         "    Unassigned binding sites"
                         + " Number of geminal silanol groups"
                     ] = " "
                     data["Interior"][
                         "    Unassigned binding sites" + " Number of siloxane bridges"
-                    ] = ("%i" % slx)
+                    ] = "%i" % slx
                     data["Exterior"][
                         "    Unassigned binding sites" + " Number of siloxane bridges"
                     ] = " "
@@ -1976,7 +1975,7 @@ class PoreKit:
                                 + " Number of "
                                 + mol
                                 + " groups"
-                            ] = ("%i" % mol_num)
+                            ] = "%i" % mol_num
                             data["Exterior"][
                                 "    Unassigned binding sites"
                                 + " Number of "
@@ -2017,7 +2016,7 @@ class PoreKit:
                                 + " Number of "
                                 + mol
                                 + " groups"
-                            ] = ("%i" % mol_num)
+                            ] = "%i" % mol_num
                             data["Exterior"][
                                 "    Pore "
                                 + str(i + 1)
@@ -2213,10 +2212,10 @@ class PoreCapsule(PoreKit):
         len_cyl = (size[2] - diam - sep) / 2
 
         centroids = []
-        centroids.append(center + [0 + len_cyl / 2])
-        centroids.append(center + [len_cyl])
-        centroids.append(center + [len_cyl + diam + sep])
-        centroids.append(center + [size[2] - len_cyl / 2])
+        centroids.append([*center, 0 + len_cyl / 2])
+        centroids.append([*center, len_cyl])
+        centroids.append([*center, len_cyl + diam + sep])
+        centroids.append([*center, size[2] - len_cyl / 2])
 
         sections = []
         sections.append({"x": [], "y": [], "z": [0, len_cyl]})

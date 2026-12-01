@@ -25,9 +25,9 @@ The logo and all visual assets use a strict 3-color blue palette derived from th
 
 | File | Usage |
 |---|---|
-| `docs/pics/logo.svg` | Square icon (favicon source, app icon) |
-| `docs/pics/logo_text.svg` | Horizontal logo with "PoreMS" wordmark |
-| `docs/pics/logo_text_sub.svg` | Logo with wordmark + subtitle line |
+| `docs/source/_static/logo.svg` | Square icon (favicon source, app icon) |
+| `docs/source/_static/logo_text.svg` | Horizontal logo with "PoreMS" wordmark |
+| `docs/source/_static/logo_text_sub.svg` | Logo with wordmark + subtitle line |
 
 ## Typography
 

@@ -18,7 +18,6 @@ import os
 import subprocess
 import sys
 import tempfile
-import time
 import venv
 
 # ---------------------------------------------------------------------------
@@ -28,20 +27,20 @@ import venv
 # ---------------------------------------------------------------------------
 
 _BENCH_CASES_FULL = [
-    ("pattern_4³",    "pms.BetaCristobalit().generate([4,4,4], 'z')"),
-    ("pattern_8³",    "pms.BetaCristobalit().generate([8,8,8], 'z')"),
-    ("cylinder_4nm",  "pms.PoreCylinder([4,4,4], 2.0, res=0).finalize()"),
-    ("cylinder_6nm",  "pms.PoreCylinder([6,6,6], 3.0, res=0).finalize()"),
-    ("cylinder_8nm",  "pms.PoreCylinder([8,8,8], 4.0, res=0).finalize()"),
-    ("slit_6nm",      "pms.PoreSlit([6,6,6], 3.0, res=0).finalize()"),
-    ("capsule",       "pms.PoreCapsule([6,6,8], 3.0, 4.0, res=0).finalize()"),
+    ("pattern_4³", "pms.BetaCristobalit().generate([4,4,4], 'z')"),
+    ("pattern_8³", "pms.BetaCristobalit().generate([8,8,8], 'z')"),
+    ("cylinder_4nm", "pms.PoreCylinder([4,4,4], 2.0, res=0).finalize()"),
+    ("cylinder_6nm", "pms.PoreCylinder([6,6,6], 3.0, res=0).finalize()"),
+    ("cylinder_8nm", "pms.PoreCylinder([8,8,8], 4.0, res=0).finalize()"),
+    ("slit_6nm", "pms.PoreSlit([6,6,6], 3.0, res=0).finalize()"),
+    ("capsule", "pms.PoreCapsule([6,6,8], 3.0, 4.0, res=0).finalize()"),
 ]
 
 _BENCH_CASES_QUICK = [
-    ("pattern_4³",   "pms.BetaCristobalit().generate([4,4,4], 'z')"),
+    ("pattern_4³", "pms.BetaCristobalit().generate([4,4,4], 'z')"),
     ("cylinder_4nm", "pms.PoreCylinder([4,4,4], 2.0, res=0).finalize()"),
     ("cylinder_6nm", "pms.PoreCylinder([6,6,6], 3.0, res=0).finalize()"),
-    ("slit_6nm",     "pms.PoreSlit([6,6,6], 3.0, res=0).finalize()"),
+    ("slit_6nm", "pms.PoreSlit([6,6,6], 3.0, res=0).finalize()"),
 ]
 
 
@@ -63,11 +62,11 @@ def _make_bench_script(cases):
     ]
     for label, expr in cases:
         lines += [
-            f"t0 = time.perf_counter()",
-            f"try:",
+            "t0 = time.perf_counter()",
+            "try:",
             f"    {expr}",
             f"    results[{label!r}] = round(time.perf_counter() - t0, 3)",
-            f"except Exception as e:",
+            "except Exception as e:",
             f"    results[{label!r}] = f'ERROR: {{e}}'",
         ]
     lines.append("print(json.dumps(results))")
@@ -77,6 +76,7 @@ def _make_bench_script(cases):
 # ---------------------------------------------------------------------------
 # Venv helpers
 # ---------------------------------------------------------------------------
+
 
 def _create_pypi_venv(version, tmpdir):
     """Create a venv and pip-install porems==version from PyPI."""
@@ -118,6 +118,7 @@ def _create_local_venv(tmpdir):
 # Run benchmarks
 # ---------------------------------------------------------------------------
 
+
 def run_benchmarks(python_bin, script, cwd=None):
     """Run bench script in the given interpreter; return dict of results.
 
@@ -145,6 +146,7 @@ def run_benchmarks(python_bin, script, cwd=None):
 # Formatting
 # ---------------------------------------------------------------------------
 
+
 def _fmt(val):
     if isinstance(val, float):
         return f"{val:.3f}s"
@@ -155,7 +157,7 @@ def print_table(cases, local_res, pypi_res, pypi_version):
     labels = [c[0] for c in cases]
     col_w = max(len(lb) for lb in labels) + 2
     ver_local = "local (optimized)"
-    ver_pypi  = f"PyPI {pypi_version}"
+    ver_pypi = f"PyPI {pypi_version}"
 
     header = f"{'Benchmark':<{col_w}}  {ver_local:>18}  {ver_pypi:>14}  {'speedup':>8}"
     sep = "-" * len(header)
@@ -167,14 +169,14 @@ def print_table(cases, local_res, pypi_res, pypi_version):
 
     for label in labels:
         t_local = local_res.get(label)
-        t_pypi  = pypi_res.get(label)
+        t_pypi = pypi_res.get(label)
 
         if isinstance(t_local, float) and isinstance(t_pypi, float) and t_pypi > 0:
             speedup = f"{t_pypi / t_local:.2f}×"
-            faster  = "  ✓" if t_pypi > t_local else "  ="
+            faster = "  ✓" if t_pypi > t_local else "  ="
         else:
             speedup = "n/a"
-            faster  = ""
+            faster = ""
 
         print(
             f"{label:<{col_w}}  {_fmt(t_local):>18}  {_fmt(t_pypi):>14}  {speedup:>8}{faster}"
@@ -192,6 +194,7 @@ def print_table(cases, local_res, pypi_res, pypi_version):
     ]
     if ratios:
         import math
+
         gmean = math.exp(sum(math.log(r) for r in ratios) / len(ratios))
         print(f"  Geometric mean speedup: {gmean:.2f}×")
     print()
@@ -201,12 +204,18 @@ def print_table(cases, local_res, pypi_res, pypi_version):
 # Main
 # ---------------------------------------------------------------------------
 
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pypi", metavar="VERSION", default="0.3.0",
-                        help="PyPI version to compare against (default: 0.3.0)")
-    parser.add_argument("--quick", action="store_true",
-                        help="Run a smaller subset of benchmarks")
+    parser.add_argument(
+        "--pypi",
+        metavar="VERSION",
+        default="0.3.0",
+        help="PyPI version to compare against (default: 0.3.0)",
+    )
+    parser.add_argument(
+        "--quick", action="store_true", help="Run a smaller subset of benchmarks"
+    )
     args = parser.parse_args()
 
     cases = _BENCH_CASES_QUICK if args.quick else _BENCH_CASES_FULL
@@ -218,14 +227,16 @@ def main():
         print(f"\n[1/2] Installing PyPI porems ({pypi_version}) ...", flush=True)
         pypi_python = _create_pypi_venv(args.pypi, tmpdir)
 
-        print(f"\n[1/2] Running benchmarks with PyPI version ...", flush=True)
+        print("\n[1/2] Running benchmarks with PyPI version ...", flush=True)
         pypi_res = run_benchmarks(pypi_python, script, cwd=tmpdir)
 
         # Detect the actual installed version from the venv via pip show
         pip_pypi = os.path.join(os.path.dirname(pypi_python), "pip")
         ver_out = subprocess.run(
             [pip_pypi, "show", "porems"],
-            capture_output=True, text=True, cwd=tmpdir,
+            capture_output=True,
+            text=True,
+            cwd=tmpdir,
         )
         detected = pypi_version
         for line in ver_out.stdout.splitlines():
@@ -234,9 +245,9 @@ def main():
                 break
 
         # ---- Local version ------------------------------------------------
-        print(f"\n[2/2] Installing local build ...", flush=True)
+        print("\n[2/2] Installing local build ...", flush=True)
         local_python = _create_local_venv(tmpdir)
-        print(f"\n[2/2] Running benchmarks with local build ...", flush=True)
+        print("\n[2/2] Running benchmarks with local build ...", flush=True)
         local_res = run_benchmarks(local_python, script, cwd=tmpdir)
 
         # ---- Report -------------------------------------------------------

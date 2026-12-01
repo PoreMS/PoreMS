@@ -56,15 +56,19 @@ class Store:
             self._mols = [self._inp]
         elif isinstance(inp, Pore):
             if sort_list:
-                if sorted(sort_list) == sorted(list(inp.get_mol_dict().keys())):
-                    self._mols = sum([inp.get_mol_dict()[x] for x in sort_list], [])
+                if sorted(sort_list) == sorted(inp.get_mol_dict().keys()):
+                    self._mols = [
+                        mol for x in sort_list for mol in inp.get_mol_dict()[x]
+                    ]
                     self._short_list = sort_list
                 else:
                     print("Store: Sorting list does not contain all keys...")
                     return
             else:
-                self._mols = sum([x for x in inp.get_mol_dict().values()], [])
-                self._short_list = list(x for x in inp.get_mol_dict().keys())
+                self._mols = [
+                    mol for mols in inp.get_mol_dict().values() for mol in mols
+                ]
+                self._short_list = list(inp.get_mol_dict().keys())
         else:
             print("Store: Unsupported input type...")
             return
@@ -357,16 +361,11 @@ class Store:
         link = self._link
         link += name if name else self._name + ".lmp"
 
-        # Atom types
+        # Atom types, numbered in order of first appearance. A set would number
+        # them in hash order, which changes between interpreter runs.
         atom_types = list(
-            set(
-                sum(
-                    [
-                        [x.get_atom_type(i) for i in range(x.get_num())]
-                        for x in self._mols
-                    ],
-                    [],
-                )
+            dict.fromkeys(
+                x.get_atom_type(i) for x in self._mols for i in range(x.get_num())
             )
         )
         atom_type_map = {at: i + 1 for i, at in enumerate(atom_types)}
@@ -476,7 +475,7 @@ class Store:
                     + "\n"
                 )
 
-    def grid(self, name="", charges={"si": 1.28, "om": -0.64}):
+    def grid(self, name="", charges=None):
         """Store the **grid.itp** file containing the necessary parameters and
         charges of the grid molecules.
 
@@ -495,5 +494,7 @@ class Store:
         utils.copy(os.path.split(__file__)[0] + "/templates/grid.itp", link)
 
         # Replace charges
+        if charges is None:
+            charges = {"si": 1.28, "om": -0.64}
         utils.replace(link, "CHARGEO", "%8.6f" % charges["om"])
         utils.replace(link, "CHARGESI", "%8.6f" % charges["si"])

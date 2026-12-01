@@ -384,9 +384,12 @@ class Dice:
         bond_list = []
         for cube_id in cube_list:
             # Get atom ids of surrounding cubes
-            atoms = sum(
-                [self._pointer[x] for x in self.neighbor(cube_id) if None not in x], []
-            )
+            atoms = [
+                atom
+                for x in self.neighbor(cube_id)
+                if None not in x
+                for atom in self._pointer[x]
+            ]
 
             # Run through atoms in the main cube
             for atom_id_a in self._pointer[cube_id]:
@@ -467,7 +470,7 @@ class Dice:
             atom_type,
             distance,
         )
-        tasks = [(cube_chunk,) + task_data for cube_chunk in cube_np]
+        tasks = [(cube_chunk, *task_data) for cube_chunk in cube_np]
 
         # fork context inherits parent memory (copy-on-write) — avoids pickling
         # molecule data entirely. Use spawn on Windows (no fork support), during
@@ -485,7 +488,7 @@ class Dice:
         pool = ctx.Pool(processes=self._np)
         results = pool.starmap(_find_bond_task, tasks)
         pool.terminate()
-        bond_list = sum(results, [])
+        bond_list = [bond for result in results for bond in result]
 
         return bond_list
 

@@ -71,7 +71,7 @@ class Pore:
         while True:
             o_list = self._matrix.bound(1)
             si_count = Counter(
-                sum([self._matrix.get_matrix()[o]["atoms"] for o in o_list], [])
+                si for o in o_list for si in self._matrix.get_matrix()[o]["atoms"]
             )
             if 3 not in si_count.values():
                 break
@@ -79,7 +79,7 @@ class Pore:
                 if count >= 3:
                     self._matrix.strip(si)
 
-    def amorph(self, dist=0.05, accept=[0.1, 0.2], trials=100):
+    def amorph(self, dist=0.05, accept=(0.1, 0.2), trials=100):
         """Make Structure amorphous.
 
         Parameters
@@ -229,7 +229,7 @@ class Pore:
             self._sites[si]["o"].append(o)
 
         # Fill other information
-        for si, data in self._sites.items():
+        for data in self._sites.values():
             # Site type
             is_ex = any(o in oxygen_ex_set for o in data["o"])
             is_in = any(o not in oxygen_ex_set for o in data["o"])
@@ -342,7 +342,7 @@ class Pore:
                             min_dist = length
             # Randomly pick an available site
             elif is_random:
-                for j in range(trials):
+                for _j in range(trials):
                     si_rand = random.choice(sites)
                     if self._sites[si_rand]["state"]:
                         if not is_g and len(self._sites[si_rand]["o"]) == 2:
@@ -413,7 +413,7 @@ class Pore:
         self,
         sites,
         amount,
-        slx_dist=[0.507 - 1e-2, 0.507 + 1e-2],
+        slx_dist=(0.507 - 1e-2, 0.507 + 1e-2),
         trials=1000,
         site_type="in",
     ):
@@ -472,10 +472,10 @@ class Pore:
         # Run through number of siloxan bridges to add
         bond_matrix = self._matrix.get_matrix()
         mol_list = []
-        for i in range(amount):
+        for _i in range(amount):
             # Randomly pick an available site pair
             si = []
-            for j in range(trials):
+            for _j in range(trials):
                 si_rand = random.choice(sites)
                 # Check if binding site in local si-si matrix and if it contains binding partners
                 if site_index[si_rand] in si_matrix and si_matrix[site_index[si_rand]]:
@@ -626,7 +626,7 @@ class Pore:
             Reservoir size in nm
         """
         # Convert molecule dict into list
-        mol_list = sum([x for x in self.get_mol_dict().values()], [])
+        mol_list = [mol for mols in self.get_mol_dict().values() for mol in mols]
 
         # Get zero translation
         min_z = 1000000

@@ -38,7 +38,7 @@ def alkane(length, name="alkane", short="ALK", is_h=True):
     mol.add("C", [0, 0, 0])
 
     angle = a["ccc"]
-    for i in range(length - 1):
+    for _ in range(length - 1):
         angle *= -1
         mol.add("C", mol.get_num() - 1, r=b["cc"], theta=angle)
 
@@ -102,7 +102,7 @@ def alcohol(length, name="alcohol", short="ALC", is_h=True):
     mol.add("C", [0, 0, 0])
 
     angle = a["ccc"]
-    for i in range(length - 1):
+    for _ in range(length - 1):
         angle *= -1
         mol.add("C", mol.get_num() - 1, r=b["cc"], theta=angle)
 
@@ -176,7 +176,7 @@ def ketone(length, pos, name="ketone", short="KET", is_h=True):
     mol.add("C", [0, 0, 0])
 
     angle = a["ccc"]
-    for i in range(length - 1):
+    for _ in range(length - 1):
         angle *= -1
         mol.add("C", mol.get_num() - 1, r=b["cc"], theta=angle)
 

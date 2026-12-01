@@ -32,7 +32,7 @@ def dot_product(vec_a, vec_b):
     dot : float
         Dot product value
     """
-    return sum(ai * bi for ai, bi in zip(vec_a, vec_b))
+    return sum(ai * bi for ai, bi in zip(vec_a, vec_b, strict=False))
 
 
 def length(vec):
@@ -81,7 +81,7 @@ def vector(pos_a, pos_b):
     if len(pos_a) != len(pos_b):
         print("Vector: Wrong dimensions...")
         return None
-    return [b - a for a, b in zip(pos_a, pos_b)]
+    return [b - a for a, b in zip(pos_a, pos_b, strict=False)]
 
 
 def unit(vec):
@@ -164,7 +164,7 @@ def angle(vec_a, vec_b, is_deg=True):
     angle : float
         Angle
     """
-    dot = sum(ai * bi for ai, bi in zip(vec_a, vec_b))
+    dot = sum(ai * bi for ai, bi in zip(vec_a, vec_b, strict=False))
     la = math.sqrt(sum(x * x for x in vec_a))
     lb = math.sqrt(sum(x * x for x in vec_b))
     cos_val = max(-1.0, min(1.0, dot / (la * lb)))

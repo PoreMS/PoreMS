@@ -63,9 +63,7 @@ class Molecule:
         self._mass = 0
 
         self._atom_list = []
-        self._pos_list = (
-            []
-        )  # list of [x, y, z] — fast to append, vectorised on bulk ops
+        self._pos_list = []  # list of [x, y, z] — fast to append, vectorised on bulk ops
 
         # Check data input
         if inp is None:
@@ -81,8 +79,7 @@ class Molecule:
                 self._pos_list = [[0.0, 0.0, 0.0] for _ in inp]
 
     def __setstate__(self, state):
-        """Convert a position list from the old atom list to ensure backward compatibilit
-        """
+        """Convert a position list from the old atom list to ensure backward compatibilit"""
         if "_pos_list" not in state:
             state["_pos_list"] = [
                 list(atom.__dict__["_pos"]) for atom in state["_atom_list"]
@@ -137,7 +134,7 @@ class Molecule:
         atom_list = []
         pos_list = []
 
-        with open(file_path, "r") as file_in:
+        with open(file_path) as file_in:
             for line_idx, line in enumerate(file_in):
                 line_val = line.split()
                 is_add = False
@@ -184,8 +181,8 @@ class Molecule:
         mol_list : list
             List of Molecule objects to be concatenated
         """
-        self._atom_list = sum([mol._atom_list for mol in mol_list], [])
-        self._pos_list = sum([mol._pos_list for mol in mol_list], [])
+        self._atom_list = [atom for mol in mol_list for atom in mol._atom_list]
+        self._pos_list = [pos for mol in mol_list for pos in mol._pos_list]
 
     def _temp(self, atoms):
         """Create a temporary molecule copy of specified atom ids.
@@ -419,7 +416,7 @@ class Molecule:
         """
         self.translate(self._vector(self.pos(atom), pos))
 
-    def zero(self, pos=[0, 0, 0]):
+    def zero(self, pos=(0, 0, 0)):
         """Shift the molecule so that its minimum coordinate equals ``pos``.
 
         Parameters

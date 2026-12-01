@@ -23,15 +23,19 @@ tms.add("Si", 1, bond=[1, 0], r=b["sio"], theta=180)
 
 # Add carbons
 for i in range(3):
-    tms.add("C", 2, bond=[2, 1], r=b["sic"], theta=a["cch"]+compress, phi=60+120*i)
+    tms.add(
+        "C", 2, bond=[2, 1], r=b["sic"], theta=a["cch"] + compress, phi=60 + 120 * i
+    )
 
 # Add hydrogens
-for i in range(3, 5+1):
+for i in range(3, 5 + 1):
     for j in range(3):
-        tms.add("H", i, bond=[i, 2], r=b["ch"], theta=a["cch"]+compress, phi=60+120*j)
+        tms.add(
+            "H", i, bond=[i, 2], r=b["ch"], theta=a["cch"] + compress, phi=60 + 120 * j
+        )
 ```
 
-:::{figure} /pics/flow/tms.png
+:::{figure} /images/flow/tms.png
 :align: center
 :width: 30%
 :::
@@ -56,7 +60,7 @@ pore.attach(pms.gen.tms(), 0, [0, 1], 100, "ex")
 pore.finalize()
 ```
 
-:::{figure} /pics/flow/pore.png
+:::{figure} /images/flow/pore.png
 :align: center
 :width: 50%
 :::
