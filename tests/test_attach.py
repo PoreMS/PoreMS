@@ -93,3 +93,34 @@ def test_attach_removes_every_used_site(kit, shape):
 def test_shape_index(shape, index):
     """The whole number counts, not only the last digit."""
     assert pms.PoreKit._shape_index(shape) == index
+
+
+def _expected_percent(kit, sites, percent):
+    site_dict = kit._pore.get_sites()
+    num_oh = sum(len(site_dict[si]["o"]) for si in sites)
+    return int(percent / 100 * num_oh)
+
+
+def test_percent_counts_the_oh_groups_of_each_shape(kit):
+    """The percentage refers to the OH groups of the shape itself; before,
+    the geminal sites of the whole interior were added to every shape."""
+    expected = {
+        idx: _expected_percent(kit, sites, 30)
+        for idx, sites in kit._pore.sites_sl_shape.items()
+    }
+    kit.attach(pms.gen.tms(), 0, [0, 1], 30, "in", inp="percent")
+    assert _shape_counts(kit) == expected
+
+
+def test_percent_for_one_shape(kit):
+    sites = kit._pore.sites_sl_shape[2]
+    expected = _expected_percent(kit, sites, 30)
+    kit.attach(pms.gen.tms(), 0, [0, 1], 30, "in", inp="percent", shape="shape_02")
+    assert _shape_counts(kit) == {0: 0, 1: 0, 2: expected}
+
+
+def test_percent_on_the_exterior(kit):
+    """inp="percent" on the exterior raised an UnboundLocalError."""
+    expected = _expected_percent(kit, kit._site_ex, 20)
+    kit.attach(pms.gen.tms(), 0, [0, 1], 20, "ex", inp="percent")
+    assert sum(_attached(kit, "ex").values()) == expected

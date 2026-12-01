@@ -557,6 +557,23 @@ class PoreKit:
         """
         return int(str(shape).rsplit("_", 1)[-1])
 
+    def _num_oh(self, sites):
+        """Return the number of OH groups of the free binding sites in a site
+        list, two for a geminal site.
+
+        Parameters
+        ----------
+        sites : list
+            Silicon ids of binding sites
+
+        Returns
+        -------
+        num_oh : integer
+            Number of OH groups
+        """
+        site_dict = self._pore.get_sites()
+        return sum(len(site_dict[si]["o"]) for si in sites if site_dict[si]["state"])
+
     def _remove_used_shape_sites(self):
         """Remove the binding sites that are no longer free from the site
         lists of the shapes."""
@@ -829,38 +846,15 @@ class PoreKit:
         elif inp == "percent":
             if site_type == "in" and shape != "all":
                 sites = self._pore.sites_sl_shape[self._shape_index(shape)]
-                num_oh = len(sites)
-                num_oh += sum(
-                    [
-                        1
-                        for x in self._pore.get_sites().values()
-                        if len(x["o"]) == 2 and x["type"] == site_type
-                    ]
-                )
-                amount = int(amount / 100 * num_oh)
+                amount = int(amount / 100 * self._num_oh(sites))
             elif site_type == "in" and shape == "all":
                 amount_list = {}
-                for sites_shape_idx in self._pore.sites_sl_shape:
-                    sites = self._pore.sites_sl_shape[sites_shape_idx]
-                    num_oh = len(sites)
-                    num_oh += sum(
-                        [
-                            1
-                            for x in self._pore.get_sites().values()
-                            if len(x["o"]) == 2 and x["type"] == site_type
-                        ]
+                for sites_shape_idx, sites in self._pore.sites_sl_shape.items():
+                    amount_list[sites_shape_idx] = int(
+                        amount / 100 * self._num_oh(sites)
                     )
-                    amount_list[sites_shape_idx] = int(amount / 100 * num_oh)
             elif site_type == "ex":
-                num_oh = len(sites)
-                num_oh += sum(
-                    [
-                        1
-                        for x in self._pore.get_sites().values()
-                        if len(x["o"]) == 2 and x["type"] == site_type
-                    ]
-                )
-                amount = int(amount / 100 * num_oh)
+                amount = int(amount / 100 * self._num_oh(self._site_ex))
         # Input number of molecules
         else:
             if site_type == "in" and shape != "all":
