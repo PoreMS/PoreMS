@@ -541,6 +541,64 @@ class PoreKit:
         """
         return [0, 0, -1] if pos[2] < self.centroid()[2] else [0, 0, 1]
 
+    @staticmethod
+    def _shape_index(shape):
+        """Return the index of a shape id such as ``"shape_02"``.
+
+        Parameters
+        ----------
+        shape : string
+            Shape id as written to the yml file, ``"shape_" + "%02i" % index``
+
+        Returns
+        -------
+        index : integer
+            Shape index
+        """
+        return int(str(shape).rsplit("_", 1)[-1])
+
+    def _num_oh(self, sites):
+        """Return the number of OH groups of the free binding sites in a site
+        list, two for a geminal site.
+
+        Parameters
+        ----------
+        sites : list
+            Silicon ids of binding sites
+
+        Returns
+        -------
+        num_oh : integer
+            Number of OH groups
+        """
+        site_dict = self._pore.get_sites()
+        return sum(len(site_dict[si]["o"]) for si in sites if site_dict[si]["state"])
+
+    def _remove_used_shape_sites(self):
+        """Remove the binding sites that are no longer free from the site
+        lists of the shapes."""
+        for shape_sites in self._pore.sites_sl_shape.values():
+            shape_sites[:] = [
+                si for si in shape_sites if self._pore._sites[si]["state"]
+            ]
+
+    def _count_attached(self, shape_idx, mols):
+        """Count the attached molecules of a shape by their short name,
+        silanol groups excluded.
+
+        Parameters
+        ----------
+        shape_idx : integer
+            Shape index as used in ``sites_attach_mol``
+        mols : list
+            Attached molecules
+        """
+        counts = self._pore.sites_attach_mol[shape_idx]
+        for attached in mols:
+            short = attached.get_short()
+            if short not in ["SL", "SLG"]:
+                counts[short] = counts.get(short, 0) + 1
+
     def _siloxane(self, site_type, slx_dist=(0.507 - 1e-2, 0.507 + 1e-2)):
         """Attach siloxane bridges using function
         :func:`porems.pore.Pore.siloxane`.
@@ -766,7 +824,8 @@ class PoreKit:
             if site_type == "in" and shape != "all":
                 amount = int(
                     pms.utils.mumol_m2_to_mols(
-                        amount, self.surface(is_sum=False)[site_type][int(shape[-1])]
+                        amount,
+                        self.surface(is_sum=False)[site_type][self._shape_index(shape)],
                     )
                 )
             elif site_type == "in" and shape == "all":
@@ -786,39 +845,16 @@ class PoreKit:
         # Input percent
         elif inp == "percent":
             if site_type == "in" and shape != "all":
-                sites = self._pore.sites_sl_shape[int(shape[-1])]
-                num_oh = len(sites)
-                num_oh += sum(
-                    [
-                        1
-                        for x in self._pore.get_sites().values()
-                        if len(x["o"]) == 2 and x["type"] == site_type
-                    ]
-                )
-                amount = int(amount / 100 * num_oh)
+                sites = self._pore.sites_sl_shape[self._shape_index(shape)]
+                amount = int(amount / 100 * self._num_oh(sites))
             elif site_type == "in" and shape == "all":
                 amount_list = {}
-                for sites_shape_idx in self._pore.sites_sl_shape:
-                    sites = self._pore.sites_sl_shape[sites_shape_idx]
-                    num_oh = len(sites)
-                    num_oh += sum(
-                        [
-                            1
-                            for x in self._pore.get_sites().values()
-                            if len(x["o"]) == 2 and x["type"] == site_type
-                        ]
+                for sites_shape_idx, sites in self._pore.sites_sl_shape.items():
+                    amount_list[sites_shape_idx] = int(
+                        amount / 100 * self._num_oh(sites)
                     )
-                    amount_list[sites_shape_idx] = int(amount / 100 * num_oh)
             elif site_type == "ex":
-                num_oh = len(sites)
-                num_oh += sum(
-                    [
-                        1
-                        for x in self._pore.get_sites().values()
-                        if len(x["o"]) == 2 and x["type"] == site_type
-                    ]
-                )
-                amount = int(amount / 100 * num_oh)
+                amount = int(amount / 100 * self._num_oh(self._site_ex))
         # Input number of molecules
         else:
             if site_type == "in" and shape != "all":
@@ -860,7 +896,7 @@ class PoreKit:
             )
         # Attachment in interior (for a specific shape)
         elif site_type == "in" and shape != "all":
-            sites = self._pore.sites_sl_shape[int(shape[-1])]
+            sites = self._pore.sites_sl_shape[self._shape_index(shape)]
             mols = self._pore.attach(
                 mol,
                 mount,
@@ -877,28 +913,15 @@ class PoreKit:
                 is_g=is_g,
             )
             # Remove Si sites which are no longer free
-            for i in self._pore.sites_sl_shape:
-                for si in self._pore.sites_sl_shape[i]:
-                    state = self._pore._sites[si]["state"]
-                    if not state:
-                        self._pore.sites_sl_shape[i].remove(si)
+            self._remove_used_shape_sites()
             # Count type and number of attach molecules
-            for mol in mols:
-                if mol.get_short() not in ["SL", "SLG"]:
-                    if mol.get_short() in self._pore.sites_attach_mol[int(shape[-1])]:
-                        self._pore.sites_attach_mol[int(shape[-1])][
-                            mol.get_short()
-                        ] += 1
-                    else:
-                        self._pore.sites_attach_mol[int(shape[-1])][mol.get_short()] = 0
-                        self._pore.sites_attach_mol[int(shape[-1])][
-                            mol.get_short()
-                        ] += 1
+            self._count_attached(self._shape_index(shape), mols)
         # Attachment in interior (in all shapes)
         elif shape == "all" and site_type == "in":
+            mols = []
             for sites_shape_idx in self._pore.sites_sl_shape:
                 sites = self._pore.sites_sl_shape[sites_shape_idx]
-                mols = self._pore.attach(
+                shape_mols = self._pore.attach(
                     mol,
                     mount,
                     axis,
@@ -914,24 +937,15 @@ class PoreKit:
                     is_g=is_g,
                 )
                 # Remove Si sites which are no longer free
-                for i in self._pore.sites_sl_shape:
-                    for si in self._pore.sites_sl_shape[i]:
-                        state = self._pore._sites[si]["state"]
-                        if not state:
-                            self._pore.sites_sl_shape[i].remove(si)
+                self._remove_used_shape_sites()
                 # Count type and number of attach molecules
-                for mol in mols:
-                    if mol.get_short() not in ["SL", "SLG"]:
-                        if mol.get_short() in self._pore.sites_attach_mol[i]:
-                            self._pore.sites_attach_mol[i][mol.get_short()] += 1
-                        else:
-                            self._pore.sites_attach_mol[i][mol.get_short()] = 0
-                            self._pore.sites_attach_mol[i][mol.get_short()] += 1
+                self._count_attached(sites_shape_idx, shape_mols)
+                mols.extend(shape_mols)
 
         # Add to sorting list
-        for mol in mols:
-            if mol.get_short() not in self._sort_list:
-                self._sort_list.append(mol.get_short())
+        for attached in mols:
+            if attached.get_short() not in self._sort_list:
+                self._sort_list.append(attached.get_short())
 
         # Restore unassigned-sites bucket
         if shape == "all" and _saved_unassigned is not None:

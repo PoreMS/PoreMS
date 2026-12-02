@@ -165,8 +165,20 @@ macOS machine with `python tests/bench_compare.py`:
   cross product now.
 - `PoreAmorphCylinder.attach_special()` passed a nonexistent
   `self._normal_in` and failed with an `AttributeError`.
-- `PoreKit.attach()` read the shape index with `int(shape[-1])`, which broke
-  for ten or more shapes; it uses `int(shape.split("_")[1])`.
+- `PoreKit.attach()`:
+  - with several shapes and `shape="all"` (the default), the molecule was
+    replaced by the last attached one after the first shape, often a silanol
+    placed nearby, so the other shapes got silanols instead of the requested
+    groups; the molecules were also counted under the last shape in
+    `table()`, and only those of the last shape were added to the sort list;
+  - occupied sites were removed from the site list of a shape while
+    iterating over it, which left every site after a removed one in the list;
+  - `inp="percent"` added the geminal sites of the whole interior to the OH
+    groups of every shape, so small shapes got too many groups, and on the
+    exterior it raised an `UnboundLocalError`; it now counts the OH groups of
+    the free sites of the chosen surface;
+  - the shape index was read with `int(shape[-1])`, so `"shape_10"` selected
+    shape 0; it is now the number after the last underscore.
 - `PoreKit.table()`:
   - failed on pores without siloxane bridges or with sites that were not
     assigned to a shape; missing counts are taken as zero, and the bucket of
